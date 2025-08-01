@@ -1,0 +1,75 @@
+<div class="content">
+  <form [formGroup]="packageForm" (ngSubmit)="onSubmit()">
+    <div class="input-grid">
+      <!-- Configuration-driven form fields -->
+      <div class="input-group" *ngFor="let field of formConfig">
+        <label [for]="field.name">{{ field.label }}</label>
+        <input 
+          [type]="field.type"
+          [id]="field.name"
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder"
+          [class.error]="hasError(field.name)"
+          [attr.min]="field.attributes?.min"
+          [attr.max]="field.attributes?.max"
+          [attr.step]="field.attributes?.step"
+        >
+        <div class="error-message" [class.show]="hasError(field.name)">
+          {{ getErrorMessage(field.name) }}
+        </div>
+      </div>
+    </div>
+    
+    <div class="button-group">
+      <button 
+        type="submit" 
+        class="sort-button" 
+        [disabled]="!isFormReadyForSubmission()"
+      >
+        🔍 Sort Package
+      </button>
+      
+      <button 
+        type="button" 
+        class="reset-button" 
+        (click)="resetForm()"
+        [disabled]="!result && !submitted"
+      >
+        🔄 Reset
+      </button>
+    </div>
+  </form>
+  
+  <div 
+    *ngIf="result" 
+    class="result show"
+    [ngClass]="getResultClass()"
+  >
+    {{ getResultMessage() }}
+  </div>
+  
+  <div 
+    *ngIf="analysis" 
+    class="package-info show"
+  >
+    <h3>📊 Package Analysis</h3>
+    <div class="info-grid">
+      <div class="info-item">
+        <strong>Volume:</strong> {{ formatNumber(analysis.volume) }} cm³
+      </div>
+      <div class="info-item">
+        <strong>Max Dimension:</strong> {{ analysis.maxDimension }} cm
+      </div>
+      <div class="info-item">
+        <strong>Is Bulky:</strong> {{ analysis.isBulky ? 'Yes' : 'No' }}
+        <div *ngIf="analysis.isBulky" style="font-size: 12px; margin-top: 4px;">
+          <div *ngIf="analysis.volumeExceeds">• Volume ≥ 1,000,000 cm³</div>
+          <div *ngIf="analysis.dimensionExceeds">• Dimension ≥ 150 cm</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <strong>Is Heavy:</strong> {{ analysis.isHeavy ? 'Yes (≥ 20 kg)' : 'No (< 20 kg)' }}
+      </div>
+    </div>
+  </div>
+</div> 
